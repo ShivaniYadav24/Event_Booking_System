@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Organizer Dashboard{% endblock %}
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+    <h1 style="font-size:28px;">Organizer Dashboard 🎪</h1>
+    <a href="/organizer/create-event" class="btn btn-primary">+ Create Event</a>
+</div>
+
+<!-- Stats -->
+<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:20px; margin-bottom:40px;">
+    <div class="card" style="text-align:center; background: linear-gradient(135deg, #0d1529, #1a2744);">
+        <div style="font-size:40px; margin-bottom:10px;">🎪</div>
+        <p style="color:#8ba3cc; font-size:13px; margin-bottom:8px; letter-spacing:1px;">MY EVENTS</p>
+        <p style="font-size:48px; font-weight:bold; color:#fff;">{{ events_data|length }}</p>
+    </div>
+    <div class="card" style="text-align:center; background: linear-gradient(135deg, #0d1529, #1a2744);">
+        <div style="font-size:40px; margin-bottom:10px;">🎟️</div>
+        <p style="color:#8ba3cc; font-size:13px; margin-bottom:8px; letter-spacing:1px;">TOTAL BOOKINGS</p>
+        <p style="font-size:48px; font-weight:bold; color:#fff;">
+            {% set total = namespace(count=0) %}
+            {% for ed in events_data %}
+                {% set total.count = total.count + ed.bookings|length %}
+            {% endfor %}
+            {{ total.count }}
+        </p>
+    </div>
+</div>
+
+<!-- My Events with Bookings -->
+{% if events_data %}
+    {% for ed in events_data %}
+    <div class="card" style="margin-bottom:30px;">
+
+        <!-- Event Info -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <div>
+                <h2 style="font-size:20px; color:#fff;">{{ ed.event.title }}</h2>
+                <p style="color:#8ba3cc; font-size:13px;">
+                    📅 {{ ed.event.date.strftime('%d %b %Y') }} &nbsp;|&nbsp;
+                    📍 {{ ed.event.location }} &nbsp;|&nbsp;
+                    🪑 {{ ed.event.booked_seats }}/{{ ed.event.total_seats }} booked
+                </p>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <a href="/organizer/edit-event/{{ ed.event.id }}"
+                   class="btn btn-primary"
+                   style="font-size:12px; padding:6px 14px;">Edit ✏️</a>
+                <a href="/organizer/delete-event/{{ ed.event.id }}"
+                   class="btn btn-danger"
+                   style="font-size:12px; padding:6px 14px;"
+                   onclick="return confirm('Are you sure?')">Delete</a>
+            </div>
+        </div>
+
+        <!-- Bookings Table -->
+        {% if ed.bookings %}
+            <h3 style="font-size:15px; color:#4a9eff; margin-bottom:12px;">
+                🎟️ Bookings ({{ ed.bookings|length }})
+            </h3>
+            <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr style="border-bottom:1px solid #1a2744;">
+                        <th style="text-align:left; padding:10px; color:#4a9eff; font-size:12px;">NAME</th>
+                        <th style="text-align:left; padding:10px; color:#4a9eff; font-size:12px;">EMAIL</th>
+                        <th style="text-align:left; padding:10px; color:#4a9eff; font-size:12px;">TICKET ID</th>
+                        <th style="text-align:left; padding:10px; color:#4a9eff; font-size:12px;">BOOKED ON</th>
+                        <th style="text-align:left; padding:10px; color:#4a9eff; font-size:12px;">STATUS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in ed.bookings %}
+                    <tr style="border-bottom:1px solid #1a2744;">
+                        <td style="padding:10px; color:#fff;">{{ booking.name }}</td>
+                        <td style="padding:10px; color:#8ba3cc;">{{ booking.email }}</td>
+                        <td style="padding:10px;">
+                            <span style="background:#0d1e3d; color:#4a9eff; padding:4px 10px; border-radius:20px; font-size:12px; letter-spacing:2px;">
+                                {{ booking.ticket_id }}
+                            </span>
+                        </td>
+                        <td style="padding:10px; color:#8ba3cc;">{{ booking.booked_at.strftime('%d %b %Y') }}</td>
+                        <td style="padding:10px;">
+                            <span style="background:#0d2e1a; color:#2ed573; padding:4px 10px; border-radius:20px; font-size:12px;">
+                                {{ booking.status.upper() }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="color:#555; font-size:14px; margin-top:10px;">No bookings yet for this event.</p>
+        {% endif %}
+
+    </div>
+    {% endfor %}
+{% else %}
+    <div style="text-align:center; margin-top:80px;">
+        <p style="font-size:20px; color:#555;">No events yet!</p>
+        <a href="/organizer/create-event" class="btn btn-primary" style="margin-top:20px;">Create First Event</a>
+    </div>
+{% endif %}
+
+{% endblock %}

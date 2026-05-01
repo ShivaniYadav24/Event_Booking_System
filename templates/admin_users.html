@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+    <h1 style="font-size:28px;">Manage Users 👥</h1>
+    <a href="/admin" class="btn btn-primary">← Dashboard</a>
+</div>
+
+<div class="card">
+    <table style="width:100%; border-collapse:collapse;">
+        <thead>
+            <tr style="border-bottom:1px solid #1a2744;">
+                <th style="text-align:left; padding:12px; color:#4a9eff; font-size:13px;">ID</th>
+                <th style="text-align:left; padding:12px; color:#4a9eff; font-size:13px;">NAME</th>
+                <th style="text-align:left; padding:12px; color:#4a9eff; font-size:13px;">EMAIL</th>
+                <th style="text-align:left; padding:12px; color:#4a9eff; font-size:13px;">ROLE</th>
+                <th style="text-align:left; padding:12px; color:#4a9eff; font-size:13px;">ACTION</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr style="border-bottom:1px solid #1a2744;">
+                <td style="padding:12px; color:#8ba3cc;">{{ user.id }}</td>
+                <td style="padding:12px; color:#fff;">{{ user.name }}</td>
+                <td style="padding:12px; color:#8ba3cc;">{{ user.email }}</td>
+                <td style="padding:12px;">
+                    <span style="background:#0d1e3d; color:#4a9eff; padding:3px 10px; border-radius:20px; font-size:11px;">
+                        {{ user.role.upper() }}
+                    </span>
+                </td>
+                <td style="padding:12px; display:flex; gap:8px;">
+
+                    <a href="/admin/delete-user/{{ user.id }}"
+                       class="btn btn-danger"
+                       style="font-size:12px; padding:6px 14px;"
+                       onclick="return confirm('Are you sure?')">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}My Tickets{% endblock %}
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+    <h1 style="font-size:28px;">My Tickets 🎟️</h1>
+    <a href="/events" class="btn btn-primary">Browse Events</a>
+</div>
+
+{% if bookings %}
+    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:20px;">
+        {% for booking in bookings %}
+            <div class="card" style="border-left: 4px solid #6c63ff;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <h2 style="font-size:18px; color:#fff;">{{ booking.event.title }}</h2>
+                    <span style="background:#6c63ff; color:white; padding:4px 12px; border-radius:20px; font-size:12px;">
+                        {{ booking.status.upper() }}
+                    </span>
+                </div>
+
+                <div style="background:#0f0f0f; padding:15px; border-radius:8px; margin-bottom:15px;">
+                    <p style="color:#6c63ff; font-size:11px; margin-bottom:5px;">TICKET ID</p>
+                    <p style="color:#fff; font-size:20px; font-weight:bold; letter-spacing:3px;">{{ booking.ticket_id }}</p>
+                </div>
+
+                <p style="color:#aaa; font-size:13px;">📅 {{ booking.event.date.strftime('%d %B %Y, %I:%M %p') }}</p>
+                <p style="color:#aaa; font-size:13px;">📍 {{ booking.event.location }}</p>
+                <p style="color:#aaa; font-size:13px; margin-top:8px;">🕐 Booked on: {{ booking.booked_at.strftime('%d %B %Y') }}</p>
+
+                <!-- Cancel Button -->
+                <div style="margin-top:15px;">
+                    <a href="/cancel-booking/{{ booking.id }}"
+                       class="btn btn-danger"
+                       style="font-size:13px; padding:8px 18px;"
+                       onclick="return confirm('Are you sure you want to cancel this booking?')">
+                       Cancel Booking ✕
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div style="text-align:center; margin-top:80px;">
+        <p style="font-size:20px; color:#555;">No tickets yet!</p>
+        <a href="/events" class="btn btn-primary" style="margin-top:20px;">Browse Events</a>
+    </div>
+{% endif %}
+
+{% endblock %}
